@@ -1,0 +1,12 @@
+packages:
+  - '.'
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@rolldown/binding-win32-x64-msvc': true
+  core-js-pure: true
+  es5-ext: true
+  esbuild: true
+
+overrides:
+  rollup: npm:@rollup/wasm-node@4.60.3

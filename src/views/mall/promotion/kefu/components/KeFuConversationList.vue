@@ -24,7 +24,27 @@
         </div>
         <div class="ml-10px w-100%">
           <div class="flex justify-between items-center w-100%">
-            <span class="username">{{ item.userNickname }}</span>
+            <span class="username">
+              {{ item.userNickname }}
+              <el-tag
+                v-if="item.humanTakeover"
+                size="small"
+                type="warning"
+                class="ml-4px"
+                effect="plain"
+              >
+                人工
+              </el-tag>
+              <el-tag
+                v-else-if="item.aiEnabled !== false"
+                size="small"
+                type="success"
+                class="ml-4px"
+                effect="plain"
+              >
+                AI
+              </el-tag>
+            </span>
             <span class="color-[#999]" style="font-size: 13px">
               {{ lastMessageTimeMap.get(item.id) ?? '计算中' }}
             </span>
@@ -58,6 +78,14 @@
       >
         <Icon class="mr-5px" icon="ep:bottom" />
         取消置顶
+      </li>
+      <li
+        v-show="rightClickConversation.humanTakeover"
+        class="flex items-center"
+        @click.stop="resumeAi"
+      >
+        <Icon class="mr-5px" icon="ep:cpu" />
+        恢复智能客服
       </li>
       <li class="flex items-center" @click.stop="deleteConversation">
         <Icon class="mr-5px" color="red" icon="ep:delete" />
@@ -127,8 +155,17 @@ const getConversationDisplayText = computed(
         return '[订单消息]'
       case KeFuMessageContentTypeEnum.VOICE:
         return '[语音消息]'
-      case KeFuMessageContentTypeEnum.TEXT:
-        return replaceEmoji(jsonParse(lastMessageContent).text || lastMessageContent)
+      case KeFuMessageContentTypeEnum.TEXT: {
+        if (lastMessageContent == null || lastMessageContent === '') {
+          return ''
+        }
+        const parsed = jsonParse(lastMessageContent)
+        const text =
+          parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? parsed.text || lastMessageContent
+            : String(parsed ?? lastMessageContent)
+        return replaceEmoji(text || '')
+      }
       default:
         return ''
     }
@@ -164,6 +201,17 @@ const updateConversationPinned = async (adminPinned: boolean) => {
   })
   message.notifySuccess(adminPinned ? '置顶成功' : '取消置顶成功')
   // 2. 关闭右键菜单，更新会话列表
+  closeRightMenu()
+  await kefuStore.updateConversation(rightClickConversation.value.id)
+}
+
+/** 恢复智能客服 */
+const resumeAi = async () => {
+  await KeFuConversationApi.updateConversationAi({
+    id: rightClickConversation.value.id,
+    aiEnabled: true
+  })
+  message.notifySuccess('已恢复智能客服')
   closeRightMenu()
   await kefuStore.updateConversation(rightClickConversation.value.id)
 }

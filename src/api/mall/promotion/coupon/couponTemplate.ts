@@ -3,6 +3,7 @@ import request from '@/config/axios'
 export interface CouponTemplateVO {
   id: number
   name: string
+  description?: string
   status: number
   totalCount: number
   takeLimitCount: number

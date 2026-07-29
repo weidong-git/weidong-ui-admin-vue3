@@ -171,7 +171,18 @@ const refreshContent = ref(false) // 内容刷新,主要解决会话消息页面
 const kefuStore = useMallKefuStore() // 客服缓存
 
 /** 获悉消息内容 */
-const getMessageContent = computed(() => (item: any) => jsonParse(item.content))
+/** 安全解析消息内容，避免空/非 JSON 导致客服页白屏 */
+const getMessageContent = computed(() => (item: any) => {
+  const raw = item?.content
+  if (raw == null || raw === '') {
+    return { text: '' }
+  }
+  const parsed = jsonParse(typeof raw === 'string' ? raw : JSON.stringify(raw))
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    return parsed
+  }
+  return { text: String(parsed ?? raw) }
+})
 /** 获得消息列表 */
 const getMessageList = async () => {
   const res = await KeFuMessageApi.getKeFuMessageList(queryParams)

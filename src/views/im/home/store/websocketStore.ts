@@ -214,7 +214,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
 
     /**
      * 连接 WebSocket
-     * 复用 yudao 内置 /infra/ws 通道，后端通过 sendObject(type, content) 下发
+     * 复用 weidong 内置 /infra/ws 通道，后端通过 sendObject(type, content) 下发
      *
      * 调用契约：切账号 / token 刷新前必须先 `disconnect()` 再 `connect()`；
      * 本方法不感知 token 变化，旧 socket 在 CONNECTING / OPEN 状态会直接复用旧 token，可能拿到错误身份

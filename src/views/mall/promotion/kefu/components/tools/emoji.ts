@@ -84,7 +84,7 @@ export const useEmoji = () => {
    * @param content 消息内容
    */
   const replaceEmoji = (content: string) => {
-    let newData = content
+    let newData = content == null ? '' : String(content)
     if (typeof newData !== 'object') {
       const reg = /\[(.+?)]/g // [] 中括号
       const zhEmojiName = newData.match(reg)

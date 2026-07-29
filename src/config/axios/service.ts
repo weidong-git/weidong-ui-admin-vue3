@@ -42,7 +42,12 @@ const service: AxiosInstance = axios.create({
   withCredentials: false, // 禁用 Cookie 等信息
   // 自定义参数序列化函数
   paramsSerializer: (params) => {
-    return qs.stringify(params, { allowDots: true })
+    // 跳过 null/undefined/空串，避免 status= 这类空参导致后端 Integer 绑定失败
+    return qs.stringify(params, {
+      allowDots: true,
+      skipNulls: true,
+      filter: (_prefix, value) => (value === '' ? undefined : value)
+    })
   }
 })
 

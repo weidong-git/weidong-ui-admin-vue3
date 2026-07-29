@@ -1,0 +1,5 @@
+# 使用宿主机已构建的 dist-k8s（CI 中先 pnpm build:k8s 再 docker build）
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY dist-k8s /usr/share/nginx/html
+EXPOSE 80

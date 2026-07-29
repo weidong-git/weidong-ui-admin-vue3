@@ -209,20 +209,25 @@ const list = ref([]) // 字典表格数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  status: null,
-  discountType: null,
-  type: null,
-  createTime: []
+  name: undefined as string | undefined,
+  status: undefined as number | undefined,
+  discountType: undefined as number | undefined,
+  createTime: [] as string[]
 })
 const queryFormRef = ref() // 搜索的表单
 
-/** 查询列表 */
+/** 查询列表（过滤空串，避免 status=&discountType= 导致后端整型绑定失败） */
 const getList = async () => {
   loading.value = true
   try {
-    // 执行查询
-    const data = await CouponTemplateApi.getCouponTemplatePage(queryParams)
+    const data = await CouponTemplateApi.getCouponTemplatePage({
+      pageNo: queryParams.pageNo,
+      pageSize: queryParams.pageSize,
+      name: queryParams.name || undefined,
+      status: queryParams.status ?? undefined,
+      discountType: queryParams.discountType ?? undefined,
+      createTime: queryParams.createTime?.length ? queryParams.createTime : undefined
+    })
     list.value = data.list
     total.value = data.total
   } finally {

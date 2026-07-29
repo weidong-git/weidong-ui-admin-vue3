@@ -12,6 +12,8 @@ export interface KeFuConversationRespVO {
   userDeleted: boolean // 用户是否可见
   adminDeleted: boolean // 管理员是否可见
   adminUnreadMessageCount: number // 管理员未读消息数
+  aiEnabled?: boolean // 是否允许 AI
+  humanTakeover?: boolean // 是否人工接管
   createTime?: string // 创建时间
 }
 
@@ -29,6 +31,13 @@ export const KeFuConversationApi = {
   updateConversationPinned: async (data: any) => {
     return await request.put({
       url: '/promotion/kefu-conversation/update-conversation-pinned',
+      data
+    })
+  },
+  // 恢复/关闭智能客服
+  updateConversationAi: async (data: { id: number; aiEnabled: boolean }) => {
+    return await request.put({
+      url: '/promotion/kefu-conversation/update-ai',
       data
     })
   },
